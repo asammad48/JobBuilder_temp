@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "New Profile",
+    "Projects": [
+      {
+        "Path": "src\\JobBuilder.Api\\JobBuilder.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "src\\JobBuilder.WorkerService\\JobBuilder.WorkerService.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

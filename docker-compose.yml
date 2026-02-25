@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/JobBuilder.Api/Dockerfile
+      args:
+        BUILD_CONFIGURATION: Release
+    ports:
+      - "8080:8080"
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ExternalApi__BaseUrl: ${EXTERNAL_API_BASEURL:-https://example.com/}
+      ExternalApi__Endpoint: ${EXTERNAL_API_ENDPOINT:-api/jobs/created}
+      ExternalApi__ApiKey: ${EXTERNAL_API_KEY:-REPLACE_ME}
+      ServiceBus__ConnectionString: ${SERVICEBUS_CONNECTIONSTRING:-Endpoint=sb://REPLACE_ME.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=REPLACE_ME}
+      ServiceBus__QueueName: ${SERVICEBUS_QUEUENAME:-job-created}
+      ServiceBus__TopicName: ${SERVICEBUS_TOPICNAME:-jobs}
+      ServiceBus__SubscriptionName: ${SERVICEBUS_SUBSCRIPTIONNAME:-jobbuilder-worker}
+
+  worker:
+    build:
+      context: .
+      dockerfile: src/JobBuilder.WorkerService/Dockerfile
+      args:
+        BUILD_CONFIGURATION: Release
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      ExternalApi__BaseUrl: ${EXTERNAL_API_BASEURL:-https://example.com/}
+      ExternalApi__Endpoint: ${EXTERNAL_API_ENDPOINT:-api/jobs/created}
+      ExternalApi__ApiKey: ${EXTERNAL_API_KEY:-REPLACE_ME}
+      ServiceBus__ConnectionString: ${SERVICEBUS_CONNECTIONSTRING:-Endpoint=sb://REPLACE_ME.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=REPLACE_ME}
+      ServiceBus__QueueName: ${SERVICEBUS_QUEUENAME:-job-created}
+      ServiceBus__TopicName: ${SERVICEBUS_TOPICNAME:-jobs}
+      ServiceBus__SubscriptionName: ${SERVICEBUS_SUBSCRIPTIONNAME:-jobbuilder-worker}
+      JobCreatedSubscriber__UseTopic: ${JOB_SUB_USE_TOPIC:-false}
+      JobCreatedSubscriber__QueueNameOverride: ${JOB_SUB_QUEUE_OVERRIDE:-}
+      JobCreatedSubscriber__TopicNameOverride: ${JOB_SUB_TOPIC_OVERRIDE:-}
+      JobCreatedSubscriber__SubscriptionNameOverride: ${JOB_SUB_SUB_OVERRIDE:-}
