@@ -4,5 +4,5 @@ namespace JobBuilder.Application.Interfaces;
 
 public interface IJobService
 {
-    Task ProcessJobCreatedRequestAsync(JobServiceRequest request);
+    Task<(List<RawDataDto> RawData, JobServiceRequest AppData)> ProcessJobCreatedRequestAsync(JobServiceRequest request);
 }
