@@ -1,7 +1,9 @@
 using System.Net.Http.Headers;
 using Azure.Messaging.ServiceBus;
+using JobBuilder.Application.Interfaces;
 using JobBuilder.Common.Options;
 using JobBuilder.Infrastructure.ExternalApi;
+using JobBuilder.Infrastructure.Options;
 using JobBuilder.Infrastructure.ServiceBus;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,6 +32,30 @@ public static class DependencyInjection
         });
 
         services.AddTransient<ServiceBusPublisher>();
+
+        // Part 1 - Job API Changes
+        services.AddOptions<RawServiceBusOptions>()
+            .Bind(configuration.GetSection(RawServiceBusOptions.SectionName))
+            .ValidateOnStart();
+
+        services.AddOptions<AppServiceBusOptions>()
+            .Bind(configuration.GetSection(AppServiceBusOptions.SectionName))
+            .ValidateOnStart();
+
+        services.AddKeyedSingleton("RawServiceBusClient", (sp, key) =>
+        {
+            var options = sp.GetRequiredService<IOptions<RawServiceBusOptions>>().Value;
+            return new ServiceBusClient(options.ConnectionString);
+        });
+
+        services.AddKeyedSingleton("AppServiceBusClient", (sp, key) =>
+        {
+            var options = sp.GetRequiredService<IOptions<AppServiceBusOptions>>().Value;
+            return new ServiceBusClient(options.ConnectionString);
+        });
+
+        services.AddSingleton<IRawPublisher, RawPublisher>();
+        services.AddSingleton<IAppPublisher, AppPublisher>();
 
         services.AddHttpClient<IApiClientRepository, ApiClientRepository>((sp, client) =>
             {

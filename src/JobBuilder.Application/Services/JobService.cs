@@ -1,16 +1,16 @@
-﻿using JobBuilder.Application.Interfaces;
+using JobBuilder.Application.Interfaces;
 using JobBuilder.Common.DTOs;
 
 namespace JobBuilder.Application.Services;
 
 public class JobService : IJobService
 {
-    public async Task ProcessJobCreatedRequestAsync(JobServiceRequest request)
+    public async Task<(List<RawDataDto> RawData, JobServiceRequest AppData)> ProcessJobCreatedRequestAsync(JobServiceRequest request)
     {
         var rawDataList = MapToRawDataList(request);
         var appJson = MapToAppJson(request);
 
-        await Task.CompletedTask;
+        return await Task.FromResult((rawDataList, appJson));
     }
 
     private List<RawDataDto> MapToRawDataList(JobServiceRequest request)
